@@ -71,6 +71,9 @@ const current = (href: string) => path.startsWith(href);
     let ticking = false;
 
     const setHidden = (hidden: boolean) => header.classList.toggle('is-hidden', hidden);
+    // Keyboard focus only. Closing the menu returns focus to the menu button even after a
+    // mouse click; that focus must not pin the header in place.
+    const keyboardFocusInside = () => header.querySelector(':focus-visible') !== null;
 
     const update = () => {
       ticking = false;
@@ -78,8 +81,7 @@ const current = (href: string) => path.startsWith(href);
       const delta = y - lastY;
       const nearTop = y <= header.offsetHeight;
       if (!nearTop && Math.abs(delta) < threshold) return;
-      const keepVisible =
-        nearTop || header.contains(document.activeElement) || menu?.matches(':popover-open');
+      const keepVisible = nearTop || keyboardFocusInside() || menu?.matches(':popover-open');
       setHidden(!keepVisible && delta > 0);
       lastY = y;
     };
@@ -96,6 +98,8 @@ const current = (href: string) => path.startsWith(href);
     );
 
     // A keyboard user reaching the logo or menu button always sees them.
-    header.addEventListener('focusin', () => setHidden(false));
+    header.addEventListener('focusin', () => {
+      if (keyboardFocusInside()) setHidden(false);
+    });
   }
 </script>
