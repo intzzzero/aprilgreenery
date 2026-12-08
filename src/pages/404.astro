@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui } from '../config';
+
+const t = ui.notFound;
+---
+
+<Base title={t.title} noindex>
+  <div class="max-w-wide mx-auto px-4 pt-14 sm:px-6 md:pt-20">
+    <h1 class="font-ui text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.02em]">
+      {t.title}
+    </h1>
+    <p class="text-muted mt-5 text-lg">{t.text}</p>
+    <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-lg">
+      <li>
+        <a href="/">{t.home}</a>
+      </li>
+      <li>
+        <a href="/games/">{t.games}</a>
+      </li>
+    </ul>
+  </div>
+</Base>

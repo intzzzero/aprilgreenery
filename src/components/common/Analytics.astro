@@ -1,0 +1,15 @@
+---
+// Cloudflare Web Analytics, only when a beacon token is set in config.ts.
+import { analytics } from '../../config';
+
+const token = analytics.cloudflareToken;
+---
+
+{token && (
+  <script
+    is:inline
+    defer
+    src="https://static.cloudflareinsights.com/beacon.min.js"
+    data-cf-beacon={JSON.stringify({ token })}
+  ></script>
+)}

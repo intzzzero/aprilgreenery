@@ -1,0 +1,36 @@
+---
+// Logo (home link) and the three menu links. The links wrap onto a second line on
+// narrow screens instead of collapsing into a scripted menu, so navigation needs no JS.
+// The header scrolls away with the page, so it can never cover a focused element.
+import Logo from './Logo.astro';
+import { nav, ui } from '../../config';
+
+const path = Astro.url.pathname;
+const current = (href: string) => path.startsWith(href);
+---
+
+<header class="border-border border-b">
+  <div class="max-w-wide mx-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+    <a href="/" class="-mx-1 block px-1 py-2" aria-current={path === '/' ? 'page' : undefined}>
+      <Logo class="h-7 w-auto sm:h-8" priority />
+    </a>
+    <nav aria-label={ui.mainNav}>
+      <ul class="-mx-3 flex flex-wrap items-center">
+        {nav.header.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={current(item.href) ? 'page' : undefined}
+              class:list={[
+                'nav-link font-ui inline-flex min-h-11 items-center px-3 text-[0.9375rem]',
+                current(item.href) ? 'text-foreground' : 'text-muted hover:text-foreground',
+              ]}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>

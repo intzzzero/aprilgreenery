@@ -1,0 +1,46 @@
+---
+import Base from '../layouts/Base.astro';
+import { ui } from '../config';
+
+const t = ui.studio;
+---
+
+<Base title={t.title} description={t.description}>
+  <article class="max-w-wide mx-auto px-4 pt-14 sm:px-6 md:pt-20">
+    <h1 class="font-ui text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.02em]">
+      {t.heading}
+    </h1>
+
+    <section class="border-rule mt-12 grid gap-4 border-t pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <h2 class="font-ui text-lg font-semibold">{t.nameHeading}</h2>
+      <p class="max-w-content text-lg leading-relaxed">{t.name}</p>
+    </section>
+
+    <section class="border-rule mt-12 grid gap-4 border-t pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <h2 class="font-ui text-lg font-semibold">{t.aboutHeading}</h2>
+      <div class="max-w-content space-y-5 text-lg leading-relaxed">
+        {t.about.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </section>
+
+    <section class="border-rule mt-12 grid gap-4 border-t pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <h2 class="font-ui text-lg font-semibold">{t.valuesHeading}</h2>
+      <dl class="border-rule grid border-t sm:grid-cols-3">
+        {t.values.map((v) => (
+          <div class="border-border border-b py-6 sm:border-b-0 sm:pr-6 sm:[&:not(:first-child)]:border-l sm:[&:not(:first-child)]:pl-6">
+            <dt class="font-ui text-2xl font-bold tracking-[-0.01em]">{v.term}</dt>
+            <dd class="text-muted mt-3 leading-relaxed">{v.text}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <div class="border-rule mt-12 grid gap-4 border-t pt-8 md:grid-cols-[14rem_minmax(0,1fr)]">
+      <p class="text-lg md:col-start-2">
+        {t.contactPrompt} <a href="/contact/">{t.contactLink}</a>
+      </p>
+    </div>
+  </article>
+</Base>

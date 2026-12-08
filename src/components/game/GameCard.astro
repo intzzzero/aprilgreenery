@@ -1,0 +1,36 @@
+---
+// One public game in its cell. Empty optional fields leave no trace: no cover, no image.
+import { Image } from 'astro:assets';
+import StatusLabel from './StatusLabel.astro';
+import { gamePath, type Game } from '../../lib/content';
+
+interface Props {
+  game: Game;
+  priority?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+const { game, priority = false, headingLevel: Heading = 'h2' } = Astro.props;
+const { title, summary, status, cover } = game.data;
+---
+
+<article class="plate">
+  <p class="plate__caption">
+    <StatusLabel status={status} />
+  </p>
+  {cover && (
+    <Image
+      class="plate__art"
+      src={cover.src}
+      alt={cover.alt}
+      widths={[480, 800, 1200]}
+      sizes="(min-width: 64rem) 36rem, 92vw"
+      loading={priority ? 'eager' : 'lazy'}
+    />
+  )}
+  <div>
+    <Heading class="plate__title">
+      <a href={gamePath(game)}>{title}</a>
+    </Heading>
+    <p class="plate__summary mt-2">{summary}</p>
+  </div>
+</article>

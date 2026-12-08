@@ -1,0 +1,24 @@
+---
+// The pre-announcement status: text only, no title, date, image or store link.
+import StatusLabel from './StatusLabel.astro';
+import { ui } from '../../config';
+
+interface Props {
+  headingLevel?: 'h2' | 'h3';
+  heading?: string;
+}
+const { headingLevel: Heading = 'h2', heading = ui.home.nowHeading } = Astro.props;
+---
+
+<section
+  class="bg-surface border-rule border-y px-4 py-8 sm:px-8 sm:py-10"
+  aria-labelledby="studio-status"
+>
+  <Heading id="studio-status" class="font-ui text-lg font-semibold">
+    {heading}
+  </Heading>
+  <p class="mt-4">
+    <StatusLabel status={ui.firstGame.status} />
+  </p>
+  <p class="max-w-content mt-4 text-lg">{ui.firstGame.text}</p>
+</section>

@@ -1,0 +1,36 @@
+---
+// Verified addresses only, each as a mailto link whose text is the address itself, so
+// it can be copied as plain text. No form: the site runs no backend.
+import Base from '../layouts/Base.astro';
+import { ui, verifiedContacts } from '../config';
+
+const t = ui.contact;
+const contacts = verifiedContacts();
+---
+
+<Base title={t.title} description={t.description}>
+  <div class="max-w-wide mx-auto px-4 pt-14 sm:px-6 md:pt-20">
+    <h1 class="font-ui text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.02em]">
+      {t.heading}
+    </h1>
+    {contacts.length > 0 ? (
+      <>
+        <p class="max-w-content mt-6 text-lg">{t.intro}</p>
+        <dl class="border-rule mt-10 max-w-content border-t">
+          {contacts.map((c) => (
+            <div class="border-border flex flex-wrap gap-x-8 gap-y-1 border-b py-5">
+              <dt class="text-muted w-56">{t.kinds[c.kind]}</dt>
+              <dd class="text-lg">
+                <a href={`mailto:${c.email}`}>{c.email}</a>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    ) : (
+      <p class="bg-surface border-rule max-w-content mt-10 border-y px-4 py-6 text-lg sm:px-6">
+        {t.pending}
+      </p>
+    )}
+  </div>
+</Base>

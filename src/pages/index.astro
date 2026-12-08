@@ -1,0 +1,77 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/common/Logo.astro';
+import GameCard from '../components/game/GameCard.astro';
+import StudioStatus from '../components/game/StudioStatus.astro';
+import PlateGrid from '../components/plate/PlateGrid.astro';
+import { getFeaturedGame } from '../lib/content';
+import { steamLink } from '../lib/steam';
+import { site, ui } from '../config';
+
+const featured = await getFeaturedGame();
+const steam = featured && steamLink(featured, 'home_featured');
+---
+
+<Base description={site.description} organization>
+  <section class="max-w-wide mx-auto px-4 pt-16 pb-16 sm:px-6 md:pt-28 md:pb-24">
+    <div class="py-4">
+      <Logo
+        class="h-auto w-full max-w-[38rem]"
+        widths={[480, 800, 1216]}
+        sizes="(min-width: 42rem) 38rem, 92vw"
+        decorative
+        priority
+      />
+    </div>
+    <h1 class="font-ui mt-14 text-[clamp(2.5rem,8vw,5rem)] leading-[1.02] font-bold tracking-[-0.03em] md:mt-20">
+      {ui.home.slogan}
+    </h1>
+    <p class="max-w-content mt-6 text-lg leading-relaxed sm:text-xl">{ui.home.intro}</p>
+  </section>
+
+  <div class="max-w-wide mx-auto px-4 sm:px-6">
+    {featured ? (
+      <section aria-labelledby="featured-heading">
+        <h2 id="featured-heading" class="font-ui border-rule border-b pb-3 text-lg font-semibold">
+          {ui.home.featuredHeading}
+        </h2>
+        <PlateGrid class="mt-6 grid-cols-1">
+          <GameCard game={featured} headingLevel="h3" priority />
+        </PlateGrid>
+        {steam && (
+          <p class="mt-6">
+            <a class="btn" href={steam.href}>
+              {steam.label}
+            </a>
+          </p>
+        )}
+      </section>
+    ) : (
+      <StudioStatus />
+    )}
+  </div>
+
+  <section class="max-w-wide mx-auto px-4 pt-20 sm:px-6" aria-labelledby="more-heading">
+    <h2 id="more-heading" class="sr-only">
+      {ui.home.more}
+    </h2>
+    <ul class="border-rule grid border-t sm:grid-cols-2">
+      <li class="border-rule border-b sm:border-r">
+        <a
+          href="/studio/"
+          class="font-ui flex min-h-24 items-center justify-between gap-4 py-6 text-xl font-semibold sm:pr-6"
+        >
+          {ui.home.studioLink} <span aria-hidden="true">→</span>
+        </a>
+      </li>
+      <li class="border-rule border-b">
+        <a
+          href="/contact/"
+          class="font-ui flex min-h-24 items-center justify-between gap-4 py-6 text-xl font-semibold sm:pl-6"
+        >
+          {ui.home.contactLink} <span aria-hidden="true">→</span>
+        </a>
+      </li>
+    </ul>
+  </section>
+</Base>

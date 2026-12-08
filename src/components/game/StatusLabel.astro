@@ -1,0 +1,10 @@
+---
+import { ui, type GameStatus } from '../../config';
+
+interface Props {
+  status: GameStatus;
+}
+const { status } = Astro.props;
+---
+
+<span class="status">{ui.status[status]}</span>

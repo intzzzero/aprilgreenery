@@ -1,0 +1,80 @@
+---
+// All <head> meta. Pages pass title and description (plus image, type, jsonLd when needed) to Base.astro.
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import { seo, site } from '../../config';
+
+interface Props {
+  title?: string; // the home title when omitted
+  description?: string;
+  image?: string | Pick<ImageMetadata, 'src' | 'width' | 'height'>;
+  type?: 'website' | 'article';
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+  organization?: boolean; // the home page carries the Organization record
+}
+const {
+  title,
+  description = site.description,
+  image = site.defaultOgImage,
+  type = 'website',
+  jsonLd = [],
+  noindex: pageNoindex = false,
+  organization = false,
+} = Astro.props;
+
+const noindex = pageNoindex || import.meta.env.NOINDEX === true;
+const fullTitle = title ? seo.titleTemplate.replace('%s', title) : seo.homeTitle;
+const canonical = new URL(Astro.url.pathname, site.canonicalOrigin);
+const og = typeof image === 'string' ? { src: image, width: 1200, height: 630 } : image;
+const ogImage = new URL(og.src, Astro.site);
+const home = new URL('/', site.canonicalOrigin).href;
+const locale = Astro.currentLocale ?? site.defaultLocale;
+const ogLocale = locale === 'ko' ? 'ko_KR' : 'en_US';
+
+const logo = organization
+  ? await getImage({ src: site.logo.src, width: 608, format: 'png' })
+  : undefined;
+
+const schema = [
+  ...(organization && logo
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: site.name,
+          url: home,
+          logo: new URL(logo.src, site.canonicalOrigin).href,
+          ...(site.sameAs.length ? { sameAs: site.sameAs } : {}),
+        },
+      ]
+    : []),
+  ...jsonLd.map((d) => ({ '@context': 'https://schema.org', ...d })),
+];
+// prevent </script> injection
+const schemaJson = JSON.stringify(schema).replace(/</g, '\\u003c');
+---
+
+<title>{fullTitle}</title>
+<meta name="description" content={description} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<link rel="sitemap" href="/sitemap-index.xml" />
+
+<meta property="og:type" content={type} />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={ogLocale} />
+<meta property="og:title" content={fullTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content={String(og.width)} />
+<meta property="og:image:height" content={String(og.height)} />
+<meta property="og:image:alt" content={site.name} />
+
+<meta name="twitter:card" content="summary_large_image" />
+{seo.twitterHandle && <meta name="twitter:site" content={seo.twitterHandle} />}
+<meta name="twitter:title" content={fullTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{schema.length > 0 && <script is:inline type="application/ld+json" set:html={schemaJson}></script>}

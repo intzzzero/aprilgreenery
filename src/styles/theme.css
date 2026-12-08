@@ -1,0 +1,39 @@
+/*
+  theme.css -- aprilgreenery overrides on top of src/styles/tokens.css.
+
+  The UI is achromatic. The logo is the only color on the page; approved game art
+  (key art, screenshots) may later keep its own colors inside the plate, while cards,
+  buttons and status labels stay on these tokens.
+
+  The site is light only, so every pair repeats its light value for both modes.
+  Run `pnpm check:contrast` after changing any color.
+*/
+
+:root {
+  color-scheme: light;
+
+  --background: light-dark(#ffffff, #ffffff); /* Canvas */
+  --surface: light-dark(#f5f5f5, #f5f5f5); /* Surface: secondary information */
+  --foreground: light-dark(#111111, #111111); /* Ink: headings, body, links, focus */
+  --muted: light-dark(#666666, #666666); /* Secondary: dates, captions */
+  --border: light-dark(#e0e0e0, #e0e0e0); /* decorative 1px dividers only */
+  --rule: light-dark(#111111, #111111);
+  /* Borders that identify a control need 3:1 against the canvas. */
+  --control-border: light-dark(#767676, #767676);
+
+  --plate: light-dark(#ffffff, #ffffff);
+  --plate-ink: light-dark(#111111, #111111);
+  --plate-muted: light-dark(#666666, #666666);
+  --plate-primary: light-dark(#111111, #111111);
+
+  --primary: light-dark(#111111, #111111);
+  --primary-hover: light-dark(#000000, #000000);
+  --on-primary: light-dark(#ffffff, #ffffff);
+  --focus-ring: var(--foreground);
+
+  /* --font-sans is defined by the fonts block in astro.config.mjs, fallbacks included. */
+  --font-heading: var(--font-sans);
+  --font-body: var(--font-sans);
+
+  --caption-tracking: 0.01em;
+}

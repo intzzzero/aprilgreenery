@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import GameCard from '../../components/game/GameCard.astro';
+import StudioStatus from '../../components/game/StudioStatus.astro';
+import PlateGrid from '../../components/plate/PlateGrid.astro';
+import { getPublicGames } from '../../lib/content';
+import { ui } from '../../config';
+
+const games = await getPublicGames();
+const t = ui.games;
+---
+
+<Base title={t.title} description={t.description}>
+  <div class="max-w-wide mx-auto px-4 pt-14 sm:px-6 md:pt-20">
+    <h1 class="font-ui text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.02em]">
+      {t.heading}
+    </h1>
+    <div class="mt-10">
+      {games.length > 0 ? (
+        <PlateGrid class="grid-cols-1 md:grid-cols-2">
+          {games.map((game, i) => (
+            <GameCard game={game} priority={i < 2} />
+          ))}
+        </PlateGrid>
+      ) : (
+        <StudioStatus />
+      )}
+    </div>
+  </div>
+</Base>

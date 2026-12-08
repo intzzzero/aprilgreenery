@@ -1,0 +1,118 @@
+---
+// A public game. No public game, no route: getStaticPaths returns nothing.
+import type { GetStaticPaths } from 'astro';
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import StatusLabel from '../../components/game/StatusLabel.astro';
+import { getPublicGames, type Game } from '../../lib/content';
+import { steamLink } from '../../lib/steam';
+import { ui } from '../../config';
+
+export const getStaticPaths = (async () => {
+  const games = await getPublicGames();
+  return games.map((game) => ({ params: { slug: game.data.slug }, props: { game } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+const { title, summary, status, cover, screenshots, trailerUrl, releaseDate, seo } = game.data;
+const { Content } = await render(game);
+const steam = steamLink(game, 'game_detail');
+const t = ui.games;
+---
+
+<Base
+  title={seo?.title ?? title}
+  description={seo?.description ?? summary}
+  image={cover?.src}
+  type="article"
+  jsonLd={[
+    {
+      '@type': 'VideoGame',
+      name: title,
+      description: summary,
+      publisher: { '@type': 'Organization', name: 'aprilgreenery' },
+    },
+  ]}
+>
+  <article class="max-w-wide mx-auto px-4 pt-14 sm:px-6 md:pt-20">
+    <p>
+      <a href="/games/" class="text-sm">
+        {t.all}
+      </a>
+    </p>
+    <h1 class="font-ui mt-6 text-[clamp(2.25rem,6vw,3.5rem)] leading-[1.05] font-bold tracking-[-0.02em]">
+      {title}
+    </h1>
+    <p class="max-w-content mt-5 text-lg">{summary}</p>
+
+    <dl class="border-rule mt-8 grid max-w-content border-t text-sm">
+      <div class="border-border flex gap-6 border-b py-3">
+        <dt class="text-muted w-24">{t.status}</dt>
+        <dd>
+          <StatusLabel status={status} />
+        </dd>
+      </div>
+      {releaseDate && (
+        <div class="border-border flex gap-6 border-b py-3">
+          <dt class="text-muted w-24">{t.releaseDate}</dt>
+          <dd>{releaseDate}</dd>
+        </div>
+      )}
+    </dl>
+
+    {(steam || trailerUrl) && (
+      <p class="mt-8 flex flex-wrap gap-4">
+        {steam && (
+          <a class="btn" href={steam.href}>
+            {steam.label}
+          </a>
+        )}
+        {trailerUrl && (
+          <a class="btn" href={trailerUrl}>
+            {t.trailer}
+          </a>
+        )}
+      </p>
+    )}
+
+    {cover && (
+      <Image
+        class="mt-12 h-auto w-full"
+        src={cover.src}
+        alt={cover.alt}
+        widths={[640, 1024, 1600]}
+        sizes="(min-width: 72rem) 72rem, 100vw"
+        loading="eager"
+      />
+    )}
+
+    <div class="prose max-w-content mt-12">
+      <Content />
+    </div>
+
+    {screenshots.length > 0 && (
+      <section class="mt-16" aria-labelledby="screens">
+        <h2 id="screens" class="font-ui border-rule border-b pb-3 text-lg font-semibold">
+          {t.screenshots}
+        </h2>
+        <ul class="mt-6 grid gap-6 md:grid-cols-2">
+          {screenshots.map((shot) => (
+            <li>
+              <Image
+                class="h-auto w-full"
+                src={shot.src}
+                alt={shot.alt}
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 64rem) 36rem, 92vw"
+              />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</Base>
