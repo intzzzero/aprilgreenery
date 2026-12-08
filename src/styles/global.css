@@ -35,8 +35,8 @@
 @layer base {
   html {
     font-family: var(--font-body);
-    /* Anchor links and :target land below a sticky header */
-    scroll-padding-block-start: 5rem;
+    /* Anchor links, :target and keyboard focus land below the sticky header (88px tall). */
+    scroll-padding-block-start: 6rem;
   }
 
   h1,
@@ -57,12 +57,6 @@
     text-decoration: underline;
     text-decoration-thickness: 1px;
     text-underline-offset: 0.2em;
-  }
-
-  /* Menu links: underlined like every link; the current page gets a heavier rule,
-     so the difference does not rest on the gray alone. */
-  .nav-link[aria-current='page'] {
-    text-decoration-thickness: 2px;
   }
 
   /* Form controls are native elements styled here, so a form needs markup and
@@ -163,6 +157,157 @@
   .btn:hover {
     background: var(--foreground);
     color: var(--background);
+  }
+
+  /* Sticky header that slides away while scrolling down and returns on the way up
+     (the toggling script lives in Header.astro). */
+  .site-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    background: var(--background);
+    transition: transform 300ms ease;
+  }
+
+  .site-header.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  /* Menu button: three ruled bars in a 44px target. */
+  .menu-button,
+  .menu-close {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    margin-inline-end: -0.5rem;
+    color: var(--foreground);
+    cursor: pointer;
+  }
+
+  .menu-button__bars,
+  .menu-button__bars::before,
+  .menu-button__bars::after {
+    display: block;
+    inline-size: 1.5rem;
+    block-size: 2px;
+    background: currentColor;
+  }
+
+  .menu-button__bars {
+    position: relative;
+  }
+
+  .menu-button__bars::before,
+  .menu-button__bars::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 0;
+  }
+
+  .menu-button__bars::before {
+    inset-block-start: -7px;
+  }
+
+  .menu-button__bars::after {
+    inset-block-start: 7px;
+  }
+
+  /* Close: two crossed bars. */
+  .menu-close span::before,
+  .menu-close span::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: 1.5rem;
+    block-size: 2px;
+    background: currentColor;
+  }
+
+  .menu-close span::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  .menu-close span::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+  }
+
+  /* The side panel: a native popover pinned to the right edge, full width on phones. */
+  .menu-panel {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    inline-size: min(100%, 34rem);
+    block-size: 100dvh;
+    max-block-size: none;
+    padding: 0.75rem 1rem 2rem 2rem;
+    border: 0;
+    border-inline-start: var(--rule-width) solid var(--rule);
+    background: var(--surface);
+    color: var(--foreground);
+    overflow-y: auto;
+    flex-direction: column;
+    transform: translateX(100%);
+    transition:
+      transform 240ms ease,
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+
+  @media (min-width: 40rem) {
+    .menu-panel {
+      padding: 0.75rem 1.5rem 2.5rem 3rem;
+    }
+  }
+
+  .menu-panel:popover-open {
+    display: flex;
+    transform: translateX(0);
+  }
+
+  @starting-style {
+    .menu-panel:popover-open {
+      transform: translateX(100%);
+    }
+  }
+
+  .menu-panel::backdrop {
+    background: rgb(17 17 17 / 0);
+    transition:
+      background 240ms ease,
+      overlay 240ms allow-discrete,
+      display 240ms allow-discrete;
+  }
+
+  .menu-panel:popover-open::backdrop {
+    background: rgb(17 17 17 / 0.45);
+  }
+
+  @starting-style {
+    .menu-panel:popover-open::backdrop {
+      background: rgb(17 17 17 / 0);
+    }
+  }
+
+  .menu-link {
+    display: inline-block;
+    padding-block: 0.15rem;
+    font-family: var(--font-heading);
+    font-size: clamp(2rem, 7vw, 2.75rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .menu-link:hover,
+  .menu-link[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.12em;
   }
 
   .plate-grid {

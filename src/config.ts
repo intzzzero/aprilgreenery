@@ -65,6 +65,12 @@ export type GameStatus = 'in-development' | 'coming-soon' | 'released';
 export const ui = {
   skipToContent: 'Skip to content',
   mainNav: 'Main',
+  menu: {
+    label: 'Menu',
+    open: 'Open menu',
+    close: 'Close menu',
+    home: 'Home',
+  },
   footerNav: 'Site',
   status: {
     'in-development': 'In development',
